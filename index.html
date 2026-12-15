@@ -2411,8 +2411,20 @@ body.op-hold .rv-on .rv-t{transform:translateY(105%);opacity:0;transition:none}
       clip.addEventListener('error',onErr);
       next();
     })();
-    function setSound(on){clip.muted=!on;snd.textContent=on?'Sound on':'Sound off';snd.setAttribute('aria-pressed',on?'true':'false');if(on&&clip.paused)clip.play().catch(function(){});}
-    snd.addEventListener('click',function(){setSound(clip.muted)});
+    /* sound ON by default: try to play with sound; if the browser refuses (no click/key on the page yet), play muted and switch the sound on at the first click / key / tap */
+    var wantSound=true, armed=false, skipToggle=false;
+    function label(){var on=!clip.muted;snd.textContent=on?'Sound on':'Sound off';snd.setAttribute('aria-pressed',on?'true':'false');}
+    function setSound(on){clip.muted=!on;label();if(on&&clip.paused)clip.play().catch(function(){});}
+    function arm(){if(armed) return; armed=true;
+      function go(e){if(e&&e.target&&snd.contains(e.target)) return; ['pointerdown','keydown','touchend'].forEach(function(t){removeEventListener(t,go,true)}); armed=false;
+        if(wantSound&&clip.muted&&!sec.classList.contains('voff')){ if(e&&e.target===clip) skipToggle=true; setSound(true);} }
+      ['pointerdown','keydown','touchend'].forEach(function(t){addEventListener(t,go,true)});}
+    function playClip(){
+      if(!wantSound){clip.muted=true;label();clip.play().catch(function(){});return;}
+      clip.muted=false;label();
+      var p=clip.play(); if(p&&p.catch) p.catch(function(){clip.muted=true;label();clip.play().catch(function(){});arm();});
+    }
+    snd.addEventListener('click',function(){wantSound=clip.muted;setSound(wantSound)});
     /* player controls: play / pause + draggable position bar */
     var sec=clip.closest('.s-clip'), vctl=sec.querySelector('.vctl'), vpp=sec.querySelector('.vpp'), vbar=sec.querySelector('.vbar'),
         vfill=sec.querySelector('.vfill'), vbuf=sec.querySelector('.vbuf'), vknob=sec.querySelector('.vknob'), vcur=sec.querySelector('.vcur'), vdur=sec.querySelector('.vdur'), dragging=false, wasPlaying=false;
@@ -2420,7 +2432,7 @@ body.op-hold .rv-on .rv-t{transform:translateY(105%);opacity:0;transition:none}
     function paint(t){var d=clip.duration||0, f=d?Math.min(1,Math.max(0,t/d)):0;
       vfill.style.width=(f*100)+'%'; vknob.style.left=(f*100)+'%'; vcur.textContent=fmt(t); vbar.setAttribute('aria-valuenow',Math.round(f*100));}
     function syncPP(){var p=clip.paused; sec.classList.toggle('vpaused',p); vpp.setAttribute('aria-label',p?'Play':'Pause');}
-    function togglePlay(){if(clip.paused) clip.play().catch(function(){}); else clip.pause();}
+    function togglePlay(){if(skipToggle){skipToggle=false;return;} if(clip.paused) clip.play().catch(function(){}); else clip.pause();}   /* the click that turned the sound on does not also pause */
     vpp.addEventListener('click',togglePlay);
     clip.addEventListener('click',togglePlay);
     ['play','pause','playing'].forEach(function(ev){clip.addEventListener(ev,syncPP)});
@@ -2444,9 +2456,9 @@ body.op-hold .rv-on .rv-t{transform:translateY(105%);opacity:0;transition:none}
     syncPP();
     if('IntersectionObserver' in window){
       new IntersectionObserver(function(es){es.forEach(function(e){
-        var cs=clip.closest('.s-clip'); cs.classList.toggle('voff',!e.isIntersecting); if(e.isIntersecting) clip.play().catch(function(){}); else {clip.pause(); try{clip.currentTime=0}catch(_){} cs.classList.remove('vstarted');}
+        var cs=clip.closest('.s-clip'); cs.classList.toggle('voff',!e.isIntersecting); if(e.isIntersecting) playClip(); else {clip.pause(); try{clip.currentTime=0}catch(_){} cs.classList.remove('vstarted');}
       })},{threshold:.35}).observe(clip);
-    } else clip.play().catch(function(){});
+    } else playClip();
   }
 
   /* Frame 48: transparent head-connect clip (VP9 with alpha) — loaded as a blob for the viewer's media policy, plays while on screen */
