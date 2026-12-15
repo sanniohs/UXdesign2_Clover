@@ -402,8 +402,16 @@ img{display:block;max-width:100%}
 .opt:focus-visible{outline:2px solid #fc0493;outline-offset:4px;border-radius:30%}
 
 /* 11 · Connect → Care start (Figma frame 48 + care-start memo); the two boxes revolve between states */
-.s-connect{height:calc(1080*var(--u));background:#010101;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.s-connect.drag{cursor:grabbing}
+.s-connect{height:calc(1080*var(--u));background:#010101;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+/* prev / next: small translucent round buttons at the left and right edges (click = move one scene; auto-advance keeps running) */
+.s-connect .snav{position:absolute;top:50%;z-index:5;width:calc(56*var(--u));height:calc(56*var(--u));margin-top:calc(-28*var(--u));padding:0;border:1px solid rgba(0,0,0,.08);border-radius:50%;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .2s,opacity .2s}
+.s-connect .snav:hover{background:rgba(255,255,255,.85);transform:scale(1.06)}
+.s-connect .snav:active{transform:scale(.96)}
+.s-connect .snav:focus-visible{outline:2px solid #FC0493;outline-offset:3px}
+.s-connect .snav.prev{left:calc(72*var(--u))}
+.s-connect .snav.next{right:calc(72*var(--u))}
+.s-connect .snav svg{width:calc(24*var(--u));height:calc(24*var(--u));fill:none;stroke:#3e3e3e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.s-connect.moving .snav{opacity:.6}
 .s-connect img{-webkit-user-drag:none;pointer-events:none}
 .s-connect .slide{position:absolute;inset:0;will-change:transform;transition:transform 1.15s cubic-bezier(.7,0,.25,1)}
 .s-connect .slide.noanim{transition:none}
@@ -1288,6 +1296,8 @@ body.op-hold .rv-on .rv-t{transform:translateY(105%);opacity:0;transition:none}
 </div>
 <div class="tile">
   <section class="sec s-connect" aria-label="Device connected and care start" id="connect">
+    <button class="snav prev" type="button" aria-label="이전 장면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <button class="snav next" type="button" aria-label="다음 장면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
     <div class="slide sA" id="slideA">
       <div class="lcard">
         <p class="stt">(01) 디바이스 헤드 연결</p>
@@ -2151,28 +2161,18 @@ body.op-hold .rv-on .rv-t{transform:translateY(105%);opacity:0;transition:none}
       if(t>=REV){phase=phase[1];t0=now} }
     if(on) raf=requestAnimationFrame(frame);
   }
-  /* drag sideways to step back to the previous scene (or forward to the next) */
+  /* < > buttons: step to the previous / next scene; the automatic loop then carries on from there */
   var slides=[slA,slB,slC], names=['A','B','C'], resets=[resetA,resetB,resetC];
-  var dx0=null, dragDx=0, wpx=1;
-  sec.addEventListener('pointerdown',function(e){
+  function step(dir){
     if(phase.length>1) return;                         // ignore while a slide is moving
-    dx0=e.clientX; dragDx=0; wpx=sec.offsetWidth; sec.classList.add('drag'); sec.setPointerCapture(e.pointerId);
-  });
-  sec.addEventListener('pointermove',function(e){
-    if(dx0===null) return;
-    dragDx=e.clientX-dx0;
-    cur.classList.add('noanim'); cur.style.transform='translateX('+(dragDx*.35/wpx*100).toFixed(2)+'%)';
-  });
-  function endDrag(){
-    if(dx0===null) return;
-    sec.classList.remove('drag'); dx0=null;
-    var idx=slides.indexOf(cur), thr=Math.max(30,wpx*.04);
-    if(Math.abs(dragDx)<thr){ place(cur,0,true); return }
-    var dir=dragDx>0?-1:1, ni=(idx+dir+3)%3;
+    var idx=slides.indexOf(cur), ni=(idx+dir+3)%3;
     resets[ni](); slideTo(slides[ni],dir);
     phase=names[idx]+names[ni]; t0=performance.now();
+    if(!on){on=true;raf=requestAnimationFrame(frame)}
   }
-  sec.addEventListener('pointerup',endDrag); sec.addEventListener('pointercancel',endDrag);
+  sec.querySelector('.snav.prev').addEventListener('click',function(){step(-1)});
+  sec.querySelector('.snav.next').addEventListener('click',function(){step(1)});
+  [].forEach.call(sec.querySelectorAll('.snav'),function(b){b.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter') e.stopPropagation();});});
   sizeAll(); addEventListener('resize',sizeAll); resetA(); resetB(); resetC();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){P1.cs.style.opacity=0;drawHalftone(P1,1,0);setLed(1,1);setMsg(1);return}
   new IntersectionObserver(function(es){es.forEach(function(en){
