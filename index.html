@@ -382,12 +382,17 @@ img{display:block;max-width:100%}
 .s-head h2{position:absolute;left:0;width:calc(1023*var(--u));top:calc(261.8*var(--u));margin:0;text-align:center;font-size:calc(50*var(--u));line-height:1;color:#3e3e3e}
 .s-head h2 span{display:block}
 .s-head .sub{position:absolute;left:0;width:calc(1023.4*var(--u));top:calc(395.4*var(--u));margin:0;text-align:center;font-size:calc(22*var(--u));line-height:1.35;letter-spacing:-.03em;font-weight:200;color:#3e3e3e}
-.s-head .stage{position:absolute;left:calc(828.2*var(--u));top:0;width:calc(997.3*var(--u));height:100%;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.s-head .stage.drag{cursor:grabbing}
+.s-head .stage{position:absolute;left:calc(828.2*var(--u));top:0;width:calc(997.3*var(--u));height:100%;user-select:none;-webkit-user-select:none}
 .s-head .stage img{position:absolute;left:0;top:0;width:100%;height:calc(1002.5*var(--u));max-width:none;pointer-events:none;-webkit-user-drag:none;opacity:0;transition:opacity .9s cubic-bezier(.45,0,.25,1)}
 .s-head .stage img.on{opacity:1}
-.s-head .hint{position:absolute;right:calc(56*var(--u));bottom:calc(44*var(--u));font-size:calc(15*var(--u));font-weight:300;color:rgba(62,62,62,.55);pointer-events:none;transition:opacity .6s}
-.s-head .hint.gone{opacity:0}
+/* < > buttons on either side of the head cards (same look as the connect scenes) */
+.s-head .snav{position:absolute;top:calc(663.7*var(--u));z-index:5;width:calc(56*var(--u));height:calc(56*var(--u));padding:0;border:1px solid rgba(0,0,0,.08);border-radius:50%;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .2s}
+.s-head .snav:hover{background:rgba(255,255,255,.85);transform:scale(1.06)}
+.s-head .snav:active{transform:scale(.96)}
+.s-head .snav:focus-visible{outline:2px solid #FC0493;outline-offset:3px}
+.s-head .snav.prev{left:calc(77*var(--u))}
+.s-head .snav.next{left:calc(891*var(--u))}
+.s-head .snav svg{width:calc(24*var(--u));height:calc(24*var(--u));fill:none;stroke:#3e3e3e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .s-head .dial{position:absolute;left:0;top:0;width:calc(1023*var(--u));height:100%;pointer-events:none}
 .opt{position:absolute;left:0;top:0;width:calc(196.5*var(--u));height:calc(196.5*var(--u));margin:calc(-98.2*var(--u)) 0 0 calc(-98.2*var(--u));
   padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;will-change:transform,filter,opacity;font:inherit;color:inherit}
@@ -1280,12 +1285,13 @@ body.op-hold .rv-on .rv-t{transform:translateY(105%);opacity:0;transition:none}
     <div class="abs panel">
       <h2 class="disp"><span>Select device head</span><span>based on your purpose</span></h2>
       <p class="sub">디바이스는 그대로, 필요한 기능만 더하세요.<br>관리 목표와 케어 부위에 따라 전문 헤드를 선택할 수 있습니다</p>
-      <div class="stage" id="headStage" role="group" aria-label="헤드 이미지, 좌우로 드래그해 헤드를 바꿀 수 있습니다">
+      <div class="stage" id="headStage" role="group" aria-label="선택한 헤드를 끼운 디바이스 이미지">
         <img src="img/head-focus.webp" alt="세 개의 볼이 달린 FOCUS 헤드를 끼운 디바이스">
         <img class="on" src="img/head-basic.webp" alt="LED 링이 켜진 BASIC 헤드를 끼운 디바이스">
         <img src="img/head-long.webp" alt="길쭉한 LED 면이 있는 LONG 헤드를 끼운 디바이스">
-        <span class="hint" id="headHint">← 드래그해서 헤드 바꾸기</span>
       </div>
+      <button class="snav prev" type="button" aria-label="이전 헤드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+      <button class="snav next" type="button" aria-label="다음 헤드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
       <div class="dial" id="headDial">
         <button class="opt" type="button" data-i="0" aria-label="FOCUS head"><svg viewBox="0 0 196.5 196.5" aria-hidden="true"><g class="bg"><circle cx="61.6" cy="61.6" r="61.6"/><circle cx="134.9" cy="61.6" r="61.6"/><circle cx="61.6" cy="134.9" r="61.6"/><circle cx="134.9" cy="134.9" r="61.6"/><rect x="40" y="40" width="116.5" height="116.5"/></g><g class="ic"><circle cx="98.2" cy="83" r="13.9"/><circle cx="79.2" cy="116.5" r="13.9"/><circle cx="121" cy="116.5" r="13.9"/></g></svg><span class="nm">FOCUS</span><span class="ds">for every daily care</span></button>
         <button class="opt" type="button" data-i="1" aria-label="BASIC head"><svg viewBox="0 0 196.5 196.5" aria-hidden="true"><g class="bg"><circle cx="61.6" cy="61.6" r="61.6"/><circle cx="134.9" cy="61.6" r="61.6"/><circle cx="61.6" cy="134.9" r="61.6"/><circle cx="134.9" cy="134.9" r="61.6"/><rect x="40" y="40" width="116.5" height="116.5"/></g><g class="ic"><circle cx="83" cy="89" r="17"/><circle cx="113.4" cy="89" r="17"/><circle cx="83" cy="119" r="17"/><circle cx="113.4" cy="119" r="17"/><rect x="94.4" y="100.2" width="7.6" height="7.6" transform="rotate(45 98.2 104)"/></g></svg><span class="nm">BASIC</span><span class="ds">for every daily care</span></button>
@@ -1933,7 +1939,6 @@ body.op-hold .rv-on .rv-t{transform:translateY(105%);opacity:0;transition:none}
 (function(){
   var stage=document.getElementById('headStage');
   var imgs=stage.querySelectorAll('img');
-  var hint=document.getElementById('headHint');
   var opts=[].slice.call(document.querySelectorAll('#headDial .opt'));
   var N=opts.length, cur=1, pos=1, vel=0, raf=0, last=0;
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1973,17 +1978,12 @@ body.op-hold .rv-on .rv-t{transform:translateY(105%);opacity:0;transition:none}
     if(Math.abs(d)<0.0015&&Math.abs(vel)<0.0005){pos=cur;draw(0);raf=0;return}
     raf=requestAnimationFrame(tick);
   }
-  // drag on the photo: left = next head, right = previous
-  var sx=null, moved=false;
-  stage.addEventListener('pointerdown',function(e){sx=e.clientX;moved=false;stage.classList.add('drag');stage.setPointerCapture(e.pointerId)});
-  stage.addEventListener('pointermove',function(e){
-    if(sx===null||moved) return;
-    var dx=e.clientX-sx;
-    if(Math.abs(dx)>40*u()+12){moved=true;step(dx<0?1:-1);hint.classList.add('gone')}
-  });
-  function end(){sx=null;stage.classList.remove('drag')}
-  stage.addEventListener('pointerup',end); stage.addEventListener('pointercancel',end);
-  opts.forEach(function(o,i){o.addEventListener('click',function(){select(i);hint.classList.add('gone')})});
+  opts.forEach(function(o,i){o.addEventListener('click',function(){select(i)})});
+  /* < > buttons beside the head cards */
+  var hs=document.getElementById('heads');
+  hs.querySelector('.snav.prev').addEventListener('click',function(){step(-1)});
+  hs.querySelector('.snav.next').addEventListener('click',function(){step(1)});
+  [].forEach.call(hs.querySelectorAll('.snav'),function(b){b.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter') e.stopPropagation();});});
   document.getElementById('headDial').addEventListener('keydown',function(e){
     if(e.key==='ArrowRight'){step(1);e.preventDefault()} else if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}
   });
